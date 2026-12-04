@@ -10,9 +10,18 @@
       <td><div :class="catClass(displayCat(g.cat))">{{ displayCat(g.cat) }}</div></td>
       <td><span :class="['status', g.status === 'Checked-In' ? 'status-in' : 'status-pend']">{{ g.status }}</span></td>
       <td class="num">{{ g.date }}<br/>{{ g.time }}</td>
-      <td style="text-align:right"><button class="icon-btn" :title="'Download PDF ' + g.invoice" :disabled="!g.invoice || downloading === g.invoice" @click="download(g)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 3.5-3.5M12 15 8.5 11.5"/><path d="M5 19h14"/></svg></button></td>
+      <td style="text-align:right"><button class="icon-btn" :title="'Kirim ulang e-ticket ' + g.invoice" :disabled="!g.invoice || downloading === g.invoice" @click="resend(g)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></td>
     </tr></tbody></table>
-    <div v-if="downloadError" class="api-notice">{{ downloadError }}</div>
+    <div v-if="resendError" class="api-notice">{{ resendError }}</div>
+    <div v-if="resendSuccess" class="confirm-overlay" @click.self="resendSuccess = ''">
+      <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="resend-success-title">
+        <h3 id="resend-success-title">E-ticket berhasil dikirim ulang</h3>
+        <p>E-ticket untuk invoice <strong>{{ resendSuccess }}</strong> berhasil dikirim ulang.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-primary" @click="resendSuccess = ''">Tutup</button>
+        </div>
+      </section>
+    </div>
     <div v-if="!rows.length && !loading" class="empty">Tidak ada data cocok.</div>
     <div v-if="loading" class="empty">Memuat data…</div>
     <div v-else-if="rows.length" class="table-foot">Menampilkan {{ start + 1 }} - {{ start + paged.length }} dari {{ totalLabel }} entri</div>
@@ -21,9 +30,10 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { pager } from '../../data/pagination.js'
-import { downloadTransactionDocument } from '../../data/transactions.js'
+import { resendEticket } from '../../data/transactions.js'
 const downloading = ref('')
-const downloadError = ref('')
+const resendError = ref('')
+const resendSuccess = ref('')
 const props = defineProps({
   rows: Array,
   tab: { type: String, default: 'all' },
@@ -43,14 +53,16 @@ const paged = computed(() => {
   return r.slice(start.value, start.value + pager.perPage)
 })
 watch([() => total.value, () => pager.perPage], () => { pager.total = Math.max(1, Math.ceil(total.value / pager.perPage)); if (pager.page > pager.total) pager.page = pager.total; if (pager.page < 1) pager.page = 1 }, { immediate: true })
-async function download(g) {
+async function resend(g) {
   if (!g.invoice || downloading.value) return
   downloading.value = g.invoice
-  downloadError.value = ''
+  resendError.value = ''
+  resendSuccess.value = ''
   try {
-    await downloadTransactionDocument(g.invoice)
+    await resendEticket(g.invoice)
+    resendSuccess.value = g.invoice
   } catch (e) {
-    downloadError.value = e.message || 'Gagal mengunduh PDF.'
+    resendError.value = e.message || 'Gagal mengirim ulang e-ticket.'
   } finally {
     downloading.value = ''
   }

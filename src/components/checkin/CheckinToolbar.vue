@@ -7,8 +7,6 @@
       <template v-else>
         <button :class="['tab',{active:tab==='all'}]" @click="$emit('update:tab','all')">Ticket Check-In</button>
         <button :class="['tab',{active:tab==='invite'}]" @click="$emit('update:tab','invite')">Invitation Check-In</button>
-        <button :class="['tab',{active:tab==='manual-ticket'}]" @click="$emit('update:tab','manual-ticket')">Manual Tiket</button>
-        <button :class="['tab',{active:tab==='manual-invite'}]" @click="$emit('update:tab','manual-invite')">Manual Invitation</button>
       </template>
     </div>
     <div v-if="tab === 'all' || tab === 'invite'" class="filters">

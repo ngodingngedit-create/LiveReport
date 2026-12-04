@@ -122,10 +122,16 @@ export async function fetchPrivateReport(tokenPrefix, page = 1) {
   return txState
 }
 
-export function downloadTransactionDocument(invoice) {
+export async function resendEticket(invoice) {
   if (typeof invoice !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(invoice)) throw new Error('Nomor invoice tidak valid.')
-  const opened = window.open(`${API}/api/transaction-document/${encodeURIComponent(invoice)}`, '_blank', 'noopener,noreferrer')
-  if (!opened) throw new Error('Izinkan pop-up untuk membuka PDF.')
+  const r = await fetch(`${API}/api/transaction/send/eticket/${encodeURIComponent(invoice)}`, {
+    method: 'GET',
+    headers: authHeaders(),
+    signal: AbortSignal.timeout(15000),
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || j.success === false) throw new Error(j.message || `API ${r.status} saat mengirim ulang e-ticket.`)
+  return j
 }
 
 export async function checkinInvitation(invitationNumber) {
