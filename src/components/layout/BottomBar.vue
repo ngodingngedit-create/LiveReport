@@ -17,7 +17,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { pager } from '../../data/pagination.js'
 const route = useRoute()
-const show = computed(() => route.path === '/dashboard' || route.path === '/pemesan')
+const show = computed(() => route.name === 'dashboard')
 const visiblePages = computed(() => {
   const total = pager.total
   const windowSize = 4

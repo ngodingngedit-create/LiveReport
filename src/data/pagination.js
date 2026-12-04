@@ -1,2 +1,2 @@
 import { reactive } from 'vue'
-export const pager = reactive({ page: 1, perPage: 20, total: 1 })
+export const pager = reactive({ page: 1, perPage: 15, total: 1 })

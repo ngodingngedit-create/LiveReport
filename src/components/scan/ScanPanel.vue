@@ -5,7 +5,7 @@
       <div class="scan-corners"><i></i><i></i><i></i><i></i></div>
       <div class="scan-line"></div>
       <div class="scan-top">
-        <router-link to="/dashboard" class="scan-back" aria-label="Kembali ke dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></router-link>
+        <router-link :to="`/event/dashboard/${$route.params.slug_url || 'KOL-RGZXQS'}`" class="scan-back" aria-label="Kembali ke dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></router-link>
         <div><h2>{{ title }}</h2><p>{{ subtitle }}</p></div>
       </div>
       <div v-if="!cameraOk" class="scan-fallback">

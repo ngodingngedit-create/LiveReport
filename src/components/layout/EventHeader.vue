@@ -1,23 +1,39 @@
 <template>
   <section class="event-head">
     <div>
-      <div class="crumbs"><strong>{{ selectedEvent || 'Semua Event' }}</strong><span>•</span><span>{{ selectedDate }}</span><span>•</span><span>{{ selectedPlace }}</span></div>
+      <div class="crumbs"><strong>{{ eventName }}</strong></div>
       <h1>{{ title }}</h1>
+      <p v-if="eventStore.loading" class="event-loading">Memuat event…</p>
+      <p v-else-if="eventStore.error" class="event-error">{{ eventStore.error }}</p>
     </div>
     <div class="actions">
-      <select class="select" v-model="dashboardFilter.event"><option value="">Semua Event</option><option v-for="e in events" :key="e" :value="e">{{ e }}</option></select>
-      <button class="btn btn-export" @click="$emit('export')">⭳ Ekspor CSV</button>
+      <button class="btn btn-export" :disabled="exporting" @click="doExport">{{ exporting ? 'Mengekspor…' : '⭳ Ekspor .xlsx' }}</button>
     </div>
   </section>
 </template>
 <script setup>
-import { computed } from 'vue'
-import guests from '../../data/guests.js'
-import { dashboardFilter } from '../../data/filter.js'
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { eventStore } from '../../data/event.js'
+import { txState, fetchAllPrivateReport } from '../../data/transactions.js'
+import { exportRowsToXlsx } from '../../data/exportXlsx.js'
 defineProps({ title: { type: String, default: 'Statistik Check-in & Kehadiran' } })
-const events = computed(() => [...new Set(guests.map(g => g.venue))].sort())
-const selectedEvent = computed(() => dashboardFilter.event || dashboardFilter.cat.split(' - ').slice(-1)[0].trim() || '')
-const eventMeta = { 'Ngamen 0.5': { date: '16 Agustus 2026', place: 'Outdoor Stage' }, 'Pestapora': { date: '16 Agustus 2026', place: 'Main Stage' }, 'Prambanan Jazz': { date: '16 Agustus 2026', place: 'Festival Stage' } }
-const selectedDate = computed(() => eventMeta[selectedEvent.value]?.date || '16 Agustus 2026')
-const selectedPlace = computed(() => eventMeta[selectedEvent.value]?.place || `${events.value.length} Venue`)
+const route = useRoute()
+const tokenPrefix = computed(() => String(route.params.token_prefix || ''))
+const eventName = computed(() => eventStore.name || 'Memuat event…')
+const exporting = ref(false)
+async function doExport() {
+  exporting.value = true
+  try {
+    let rows = txState.rows || []
+    // Coba ambil semua halaman agar export lengkap, fallback ke halaman ini
+    if (!txState.usingMock) {
+      const all = await fetchAllPrivateReport(tokenPrefix.value)
+      if (all.length) rows = all
+    }
+    await exportRowsToXlsx(rows, `live-report-${tokenPrefix.value}.xlsx`)
+  } finally {
+    exporting.value = false
+  }
+}
 </script>
